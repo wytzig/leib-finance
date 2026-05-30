@@ -1,18 +1,37 @@
 import { useState } from "react";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, CheckCircle } from "lucide-react";
+import { invoke } from "../tauri";
+import { useEntriesStore, type Entry } from "../store/entries";
 
 const ASSET_TYPES = ["ETF", "BTC", "Cash"] as const;
 type AssetType = typeof ASSET_TYPES[number];
 
 export function AddEntry() {
+  const addEntry = useEntriesStore((s) => s.addEntry);
   const [assetType, setAssetType] = useState<AssetType>("ETF");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // Phase 2: wire to Tauri command
-    alert(`[stub] ${date} | ${assetType} | ${amount}`);
+    setError(null);
+    const parsed = parseFloat(amount);
+    if (isNaN(parsed) || parsed < 0) { setError("Invalid amount"); return; }
+    try {
+      const entry = await invoke<Entry>("add_entry", {
+        date,
+        asset: assetType,
+        amount: parsed,
+      });
+      if (entry) addEntry(entry);
+      setAmount("");
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      setError(String(err));
+    }
   }
 
   return (
@@ -58,15 +77,22 @@ export function AddEntry() {
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0"
             className={inputCls}
+            required
           />
         </Field>
+
+        {error && (
+          <p className="text-red-400 text-xs bg-red-400/10 border border-red-400/20 rounded px-3 py-2">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           className="flex items-center gap-2 justify-center mt-2 px-4 py-2.5 rounded bg-hud-accent/10 border border-hud-accent/40 text-hud-accent text-sm hover:bg-hud-accent/20 transition-all"
         >
-          <PlusCircle size={14} />
-          Save Entry
+          {saved ? <CheckCircle size={14} className="text-hud-green" /> : <PlusCircle size={14} />}
+          {saved ? "Saved!" : "Save Entry"}
         </button>
       </form>
     </div>

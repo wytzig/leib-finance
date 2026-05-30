@@ -14,7 +14,7 @@ Think less spreadsheet, more tycoon resource counter.
 | Styling | Tailwind CSS (custom dark HUD theme) |
 | Desktop | Tauri v2 (Rust backend, WebView frontend) |
 | State | Zustand |
-| Database | SQLite via rusqlite *(Phase 2)* |
+| Database | SQLite via rusqlite |
 | Charts | Recharts *(Phase 5)* |
 | BTC price | CoinGecko free API *(Phase 4)* |
 
@@ -27,14 +27,14 @@ Think less spreadsheet, more tycoon resource counter.
 - Rust + Cargo (for the native desktop build)
 - On Linux/WSL: `libwebkit2gtk-4.1-dev` and related GTK libs
 
-**Frontend only (browser)**
+**Frontend only (browser preview — no persistence)**
 ```bash
 npm install
 npm run dev
 # → open http://localhost:1420
 ```
 
-**Full desktop app**
+**Full desktop app (with SQLite persistence)**
 ```bash
 npm run tauri dev
 ```
@@ -46,12 +46,50 @@ npm run tauri build
 
 ---
 
+## Database
+
+The SQLite database is stored at:
+
+| Platform | Path |
+|---|---|
+| Windows | `%LOCALAPPDATA%\leib-finance\finance.db` |
+| Linux | `~/.local/share/leib-finance/finance.db` |
+| macOS | `~/Library/Application Support/leib-finance/finance.db` |
+
+**Inspect the database manually**
+```bash
+sqlite3 ~/.local/share/leib-finance/finance.db
+
+# Inside sqlite3:
+.tables
+SELECT * FROM entries ORDER BY date DESC;
+.quit
+```
+
+**Wipe all data (keep file)**
+Use the **Clear data** button in the top HUD bar, or:
+```bash
+sqlite3 ~/.local/share/leib-finance/finance.db "DELETE FROM entries;"
+```
+
+**Delete database from disk + quit app**
+Use the **Delete DB** button in the top HUD bar (requires two clicks — confirm prompt appears).
+To do it manually:
+```bash
+# Make sure the app is not running, then:
+rm ~/.local/share/leib-finance/finance.db
+# Windows (PowerShell):
+Remove-Item "$env:LOCALAPPDATA\leib-finance\finance.db"
+```
+
+---
+
 ## Roadmap
 
 | Phase | Description | Status |
 |---|---|---|
-| 1 | App skeleton — sidebar, HUD bar, 3 screens, dark theme | ✅ Done |
-| 2 | SQLite database + Tauri commands, Add Entry wired up | ⬜ Next |
+| 1 | App skeleton — sidebar, HUD bar, screens, dark theme | ✅ Done |
+| 2 | SQLite database + Tauri commands, Data screen, DB management | ✅ Done |
 | 3 | ETF and Cash asset types | ⬜ |
 | 4 | BTC in sats + live CoinGecko price feed | ⬜ |
 | 5 | Net worth aggregation, donut + line charts | ⬜ |
@@ -61,8 +99,8 @@ npm run tauri build
 
 ## Current issues / WIP
 
-- **Add Entry is a stub** — the form submits but only fires an alert. Needs Phase 2 (SQLite + Tauri commands) to persist data.
-- **HUD bar shows `—` everywhere** — net worth and BTC price are placeholders until Phases 4–5.
-- **Charts are placeholders** — Dashboard shows empty chart panels until data exists.
-- **WSL native build blocked** — WSL system has `libwebkit2gtk-4.0` but Tauri v2 requires `4.1`. Run `npm run dev` for browser preview, or build natively from Windows with a full Rust + Node install there.
-- **No data persistence** — all state is in-memory; nothing survives a page reload yet.
+- **HUD net worth is partial** — ETF + Cash summed; BTC excluded until Phase 4 adds price conversion.
+- **BTC HUD shows `—`** — live price feed is Phase 4.
+- **Charts are placeholders** — Dashboard shows empty chart panels until Phase 5.
+- **WSL native build blocked** — WSL system has `libwebkit2gtk-4.0` but Tauri v2 requires `4.1`. Run `npm run dev` for browser preview (no persistence), or build from Windows with a full Rust + Node install.
+- **Browser dev mode has no persistence** — `invoke()` calls are mocked; data lives only in memory until you run the full Tauri app.

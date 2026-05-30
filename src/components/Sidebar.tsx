@@ -1,9 +1,10 @@
-import { LayoutDashboard, PlusCircle, Settings } from "lucide-react";
+import { LayoutDashboard, PlusCircle, Settings, Database } from "lucide-react";
 import { useAppStore, type Screen } from "../store/app";
 
 const NAV: { id: Screen; label: string; icon: React.ElementType }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "add-entry", label: "Add Entry", icon: PlusCircle },
+  { id: "data", label: "Data", icon: Database },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type Screen = "dashboard" | "add-entry" | "settings";
+export type Screen = "dashboard" | "add-entry" | "data" | "settings";
 
 interface AppState {
   screen: Screen;

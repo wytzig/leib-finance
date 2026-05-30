@@ -1,20 +1,47 @@
 import { BarChart2, Bitcoin, Landmark, Wallet } from "lucide-react";
-
-const MOCK_ASSETS = [
-  { label: "ETF Portfolio", value: "—", sub: "last updated: never", icon: BarChart2, color: "text-hud-accent" },
-  { label: "BTC Holdings", value: "—", sub: "0 sats", icon: Bitcoin, color: "text-hud-amber" },
-  { label: "Cash", value: "—", sub: "last updated: never", icon: Wallet, color: "text-hud-green" },
-];
+import { useEntriesStore, latestByAsset } from "../store/entries";
 
 export function Dashboard() {
+  const entries = useEntriesStore((s) => s.entries);
+  const latest = latestByAsset(entries);
+
+  const etf = latest["ETF"];
+  const btc = latest["BTC"];
+  const cash = latest["Cash"];
+
   return (
     <div className="flex flex-col gap-6 p-6 overflow-y-auto h-full">
-      <SectionHeader title="Portfolio Overview" sub="No data yet — add your first entry to get started." />
+      <div>
+        <h1 className="text-slate-100 font-semibold tracking-wide">Portfolio Overview</h1>
+        <p className="text-hud-muted text-xs mt-1">
+          {entries.length === 0
+            ? "No data yet — add your first entry to get started."
+            : `${entries.length} entr${entries.length === 1 ? "y" : "ies"} recorded.`}
+        </p>
+      </div>
 
       <div className="grid grid-cols-3 gap-4">
-        {MOCK_ASSETS.map((a) => (
-          <AssetCard key={a.label} {...a} />
-        ))}
+        <AssetCard
+          label="ETF Portfolio"
+          value={etf ? `€${etf.amount.toLocaleString("nl-NL", { minimumFractionDigits: 2 })}` : "—"}
+          sub={etf ? `last updated: ${etf.date}` : "no data yet"}
+          icon={BarChart2}
+          color="text-hud-accent"
+        />
+        <AssetCard
+          label="BTC Holdings"
+          value={btc ? `${btc.amount.toLocaleString()} sats` : "—"}
+          sub={btc ? `last updated: ${btc.date}` : "no data yet"}
+          icon={Bitcoin}
+          color="text-hud-amber"
+        />
+        <AssetCard
+          label="Cash"
+          value={cash ? `€${cash.amount.toLocaleString("nl-NL", { minimumFractionDigits: 2 })}` : "—"}
+          sub={cash ? `last updated: ${cash.date}` : "no data yet"}
+          icon={Wallet}
+          color="text-hud-green"
+        />
       </div>
 
       <div className="flex gap-4 flex-1">
@@ -45,16 +72,7 @@ function ChartPlaceholder({ label, icon }: { label: string; icon: React.ReactNod
     <div className="flex-1 bg-hud-panel border border-hud-border rounded-lg flex flex-col items-center justify-center gap-3 text-hud-muted min-h-48">
       <div className="opacity-30">{icon}</div>
       <span className="text-xs tracking-widest uppercase">{label}</span>
-      <span className="text-[10px] opacity-50">Available after first entry</span>
-    </div>
-  );
-}
-
-function SectionHeader({ title, sub }: { title: string; sub: string }) {
-  return (
-    <div>
-      <h1 className="text-slate-100 font-semibold tracking-wide">{title}</h1>
-      <p className="text-hud-muted text-xs mt-1">{sub}</p>
+      <span className="text-[10px] opacity-50">Available in Phase 5</span>
     </div>
   );
 }
